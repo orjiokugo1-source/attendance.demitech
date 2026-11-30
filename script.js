@@ -250,3 +250,23 @@ function finishEnroll(){
            }
 
 if('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+
+let hist=ld('dt_hist',[]);
+function rollover(){
+  const today=new Date().toDateString();
+  const old=recs.filter(r=>new Date(r.t).toDateString()!==today);
+  if(!old.length) return;
+  hist=hist.concat(old); sv('dt_hist',hist);
+  recs=recs.filter(r=>new Date(r.t).toDateString()===today);
+  sv('dt_recs',recs); renderRecs();
+  for(const k in trk) delete trk[k];
+}
+rollover();
+setInterval(rollover,30000);
+document.addEventListener('visibilitychange',rollover);
+const hb=document.createElement('button');
+hb.className='g'; hb.textContent='Download history'; $('#ns').after(hb);
+hb.onclick=()=>{
+  const all=hist.concat(recs); if(!all.length) return toast('No history yet');
+  dl('attendance_history_'+stamp()+'.csv',csv([['Session','Name','ID','Date','Time','Match %']].concat(all.map(r=>[r.ss,r.n,r.s,new Date(r.t).toLocaleDateString(),new Date(r.t).toLocaleTimeString(),r.c]))),'text/csv');
+};
