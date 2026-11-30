@@ -248,3 +248,5 @@ function finishEnroll(){
   }
   people.push({uid:'p'+Date.now(),name,sid,d:c.d}); sv('dt_people',people); mk(); renderPeople(); resetEnroll(); toast(name+' enrolled ✓');
            }
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(()=>{});
