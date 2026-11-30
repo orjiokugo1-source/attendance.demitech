@@ -6,7 +6,7 @@ let people=ld('dt_people',[]), recs=ld('dt_recs',[]);
 const cfg=Object.assign({th:.5,live:false,snd:true,fr:3,size:320,sess:'Session 1'},ld('dt_cfg',{}));
 const vid=$('#vid'), cv=$('#cv'), ctx=cv.getContext('2d');
 let matcher=null, ready=false, running=false, looping=false, facing='user', stream=null, tab='scan', cap=null, ac=null;
-const trk={}, HINTS=['Look straight','Look straight','Turn slightly left','Turn slightly right','Smile 🙂'];
+const trk={}, HINTS=['Look straight at the camera','Turn your head slightly LEFT','Turn your head slightly RIGHT','Look straight again','Look straight, relax your face'], POSE=['c','l','r','c','c'];
 const byUid=u=>people.find(p=>p.uid===u), present=u=>recs.some(r=>r.u===u);
 const chip=t=>$('#chip').textContent=t;
 let tt; function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -131,16 +131,21 @@ $('#estart').onclick=()=>{
   cap={d:[],last:0}; $('#estart').style.display='none'; $('#ecancel').style.display=''; $('#prog').textContent='Capturing 0/5 – '+HINTS[0];
 };
 $('#ecancel').onclick=()=>{cap=null;$('#estart').style.display='';$('#ecancel').style.display='none';$('#prog').textContent='Cancelled.'};
+function yaw(lm){const q=lm.positions,a=q[0].x,b=q[16].x;return (q[30].x-(a+b)/2)/(b-a)}
 function enrollStep(res,W){
   if(!cap){chip(res.length===1?'Face ready':res.length?'One face only':'No face');return}
-  if(res.length!==1){chip(res.length?'One face only':'No face found');return}
-  const r=res[0],now=Date.now();
-  if(r.detection.box.width<W*.22){chip('Come closer');return}
-  if(r.detection.score<.6){chip('Hold still');return}
-  chip(HINTS[cap.d.length]);
-  if(now-cap.last>900){
-    cap.d.push(Array.from(r.descriptor,v=>+v.toFixed(4))); cap.last=now;
-    $('#prog').textContent='Capturing '+cap.d.length+'/5'+(cap.d.length<5?' – '+HINTS[cap.d.length]:'');
+  cap.hold=cap.hold||0;
+  if(res.length!==1){cap.hold=0;chip(res.length?'One face only':'No face found');return}
+  const r=res[0],now=Date.now(),i=cap.d.length,y=yaw(r.landmarks);
+  if(r.detection.box.width<W*.22){cap.hold=0;chip('Come closer');return}
+  if(r.detection.score<.6){cap.hold=0;chip('Hold still');return}
+  const w=POSE[i];
+  const ok=w==='c'?Math.abs(y)<.1:w==='l'?(y>.14&&y<.45):(y<-.14&&y>-.45);
+  if(!ok){cap.hold=0;chip(HINTS[i]);return}
+  cap.hold++; chip('Hold still…');
+  if(cap.hold>=3&&now-cap.last>800){
+    cap.d.push(Array.from(r.descriptor,v=>+v.toFixed(4))); cap.last=now; cap.hold=0;
+    $('#prog').textContent='Captured '+cap.d.length+'/5'+(cap.d.length<5?' – '+HINTS[cap.d.length]:'');
     if(cap.d.length>=5) finishEnroll();
   }
 }
