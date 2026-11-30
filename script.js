@@ -248,6 +248,15 @@ function finishEnroll(){
   }
   people.push({uid:'p'+Date.now(),name,sid,d:c.d}); sv('dt_people',people); mk(); renderPeople(); resetEnroll(); toast(name+' enrolled ✓');
            }
+function wordDoc(title,head,rows){
+  const t='<html><head><meta charset="utf-8"></head><body><h2>'+esc(title)+'</h2><p>'+new Date().toLocaleDateString()+'</p><table border="1" cellpadding="6" style="border-collapse:collapse"><tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c==null?'':c)+'</td>').join('')+'</tr>').join('')+'</table></body></html>';
+  dl('attendance_'+stamp()+'.doc',t,'application/msword');
+}
+const wb=document.createElement('button'); wb.className='g'; wb.textContent='Download Word'; $('#ex2').after(wb);
+wb.onclick=()=>{
+  if(!people.length) return toast('No one enrolled');
+  wordDoc(cfg.sess+' – Attendance',['S/N','Name','Matric No','Status','Time'],people.map((p,i)=>{const r=recs.find(x=>x.u===p.uid);return [i+1,p.name,p.sid,r?'Present':'Absent',r?new Date(r.t).toLocaleTimeString():'']}));
+};
 
 if('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 
