@@ -207,3 +207,22 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 renderPeople();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 init();
+const MATRIC=/^MOUAU\/[A-Z]{2,5}\/\d{2}\/\d{4,7}$/;
+$('#sid').placeholder='Matric no. e.g. MOUAU/CME/22/117550';
+$('#estart').onclick=()=>{
+  if(!running) return toast('Start the camera first (Scan tab)');
+  const n=$('#nm').value.trim(), m=$('#sid').value.trim().toUpperCase().replace(/\s+/g,'');
+  if(!n) return toast('Type the name first');
+  if(!MATRIC.test(m)) return toast('Use the format MOUAU/CME/22/117550');
+  if(people.some(p=>(p.sid||'').toUpperCase()===m)) return toast('This matric number is already enrolled');
+  $('#sid').value=m;
+  cap={d:[],last:0,hold:0}; $('#estart').style.display='none'; $('#ecancel').style.display=''; $('#prog').textContent='Hold still and face the camera';
+};
+function finishEnroll(){
+  const c=cap, name=$('#nm').value.trim(), sid=$('#sid').value.trim().toUpperCase(); cap=null;
+  if(matcher){
+    const hit=c.d.map(a=>matcher.findBestMatch(new Float32Array(a))).find(m=>m.label!=='unknown');
+    if(hit){const p=byUid(hit.label); toast('Blocked: face already enrolled as '+(p?p.name:'someone')); resetEnroll(); return}
+  }
+  people.push({uid:'p'+Date.now(),name,sid,d:c.d}); sv('dt_people',people); mk(); renderPeople(); resetEnroll(); toast(name+' enrolled ✓');
+           }
