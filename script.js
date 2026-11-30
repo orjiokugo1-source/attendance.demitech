@@ -298,3 +298,29 @@ hb.onclick=()=>{
   const all=hist.concat(recs); if(!all.length) return toast('No history yet');
   dl('attendance_history_'+stamp()+'.csv',csv([['Session','Name','ID','Date','Time','Match %']].concat(all.map(r=>[r.ss,r.n,r.s,new Date(r.t).toLocaleDateString(),new Date(r.t).toLocaleTimeString(),r.c]))),'text/csv');
 };
+[['lvl','Level (e.g. 500 Level)'],['crs','Course code (e.g. GET511)'],['lec','Lecturer name (e.g. Mr Igbokwe)']].forEach(([k,ph])=>{
+  const i=document.createElement('input'); i.type='text'; i.placeholder=ph; i.value=cfg[k]||''; i.autocomplete='off';
+  i.oninput=()=>{cfg[k]=i.value.trim();save()};
+  $('#sess').after(i);
+});
+async function docx(title,head,rows){
+  try{await jz()}catch(e){return toast('Need internet once to make the Word file')}
+  const B='<w:rPr><w:b/></w:rPr>';
+  const p=(t,o)=>'<w:p><w:r>'+(o||'')+'<w:t xml:space="preserve">'+X(t)+'</w:t></w:r></w:p>';
+  const cell=(t,b)=>'<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/></w:tcPr>'+p(t,b?B:'')+'</w:tc>';
+  const row=(r,b)=>'<w:tr>'+r.map(c=>cell(c,b)).join('')+'</w:tr>';
+  const bd='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>'<w:'+k+' w:val="single" w:sz="4" w:space="0" w:color="000000"/>').join('')+'</w:tblBorders>';
+  const info=[['Course',cfg.crs],['Lecturer',cfg.lec],['Level',cfg.lvl],['Date',new Date().toLocaleDateString()]].filter(x=>x[1]);
+  const present=rows.filter(r=>r[3]==='Present').length;
+  const body=p('ATTENDANCE SHEET','<w:rPr><w:b/><w:sz w:val="32"/></w:rPr>')
+    +info.map(x=>'<w:p><w:r>'+B+'<w:t xml:space="preserve">'+x[0]+': </w:t></w:r><w:r><w:t xml:space="preserve">'+X(x[1])+'</w:t></w:r></w:p>').join('')
+    +p('Present: '+present+' of '+rows.length)+'<w:p/>'
+    +'<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/>'+bd+'</w:tblPr>'+row(head,1)+rows.map(r=>row(r)).join('')+'</w:tbl><w:p/><w:p/>'
+    +p('Signature: ______________________');
+  const z=new JSZip();
+  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/document.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr/></w:body></w:document>');
+  const blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='attendance_'+(cfg.crs?cfg.crs.replace(/\W+/g,'')+'_':'')+stamp()+'.docx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
