@@ -208,7 +208,7 @@ renderPeople();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 init();
 const MATRIC=/^MOUAU\/[A-Z]{2,5}\/\d{2}\/\d{4,7}$/;
-$('#sid').placeholder='Matric no. e.g. MOUAU/CME/22/117550';
+$('#sid').placeholder='Matric no. e.g. MOUAU/CME/22/117850';
 $('#estart').onclick=()=>{
   if(!running) return toast('Start the camera first (Scan tab)');
   const n=$('#nm').value.trim(), m=$('#sid').value.trim().toUpperCase().replace(/\s+/g,'');
