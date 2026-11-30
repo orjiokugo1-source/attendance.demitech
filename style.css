@@ -33,3 +33,10 @@ button.g{background:transparent;color:var(--tx);border-color:#2d3b4a}
 button.sm{padding:6px 10px;font-size:10px;background:transparent;color:var(--er);border-color:#4a2427}
 
 input[type=text],select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:4px;padding:11px 10px;font:14px Arial,He
+                        .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln);gap:8px}
+.row:last-child{border:0}
+.tag{font:11px var(--mono);color:var(--ac);border:1px solid #1d5a4d;padding:2px 6px;border-radius:3px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+label.sw{display:flex;justify-content:space-between;align-items:center;margin:10px 0;font-size:13px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--pn2);color:var(--tx);border:1px solid var(--ac);padding:10px 16px;border-radius:4px;font:12px var(--mono);opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90%;text-align:center}
+#toast.on{opacity:1}
