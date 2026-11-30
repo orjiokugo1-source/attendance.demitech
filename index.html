@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1411">
+<title>DemiTech Face Attendance</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Face Attendance <small>MOUAU </small></h1>
+
+<div id="stage">
+  <video id="vid" playsinline muted></video>
+  <canvas id="cv"></canvas>
+  <div id="chip">Loading…</div>
+  <button id="flip" class="g">⟲ Camera</button>
+  <button id="go" disabled>Loading models…</button>
+</div>
+
+<nav>
+  <button class="on" data-t="scan">Scan</button>
+  <button data-t="enroll">Enroll</button>
+  <button data-t="recs">Records</button>
+  <button data-t="set">Settings</button>
+</nav>
+
+<section class="p on" id="p-scan">
+  <div class="card"><div class="big cnt">0 / 0</div><small>present / enrolled · stand in front of the camera</small></div>
+  <div class="card"><h3>Latest</h3><div id="latest"><small>Nobody yet</small></div></div>
+</section>
+
+<section class="p" id="p-enroll">
+  <div class="card">
+    <h3>Enroll a person</h3>
+    <input type="text" id="nm" placeholder="Full name" autocomplete="off">
+    <input type="text" id="sid" placeholder="Matric no. / ID " autocomplete="off">
+    <div class="btns"><button id="estart">Capture face (5 shots)</button><button id="ecancel" class="g" style="display:none">Cancel</button></div>
+    <small id="prog">Face the camera in good light. It takes 5 quick shots.</small>
+  </div>
+  <div class="card"><h3>Enrolled (<span id="pc">0</span>)</h3><div id="plist"></div></div>
+</section>
+
+<section class="p" id="p-recs">
+  <div class="card"><div class="big cnt">0 / 0</div><small>present / enrolled</small></div>
+  <div class="card">
+    <div class="btns">
+      <button id="ex1">Download present (CSV)</button>
+      <button id="ex2" class="g">Full roll: present + absent</button>
+      <button id="ns" class="g">New session</button>
+    </div>
+  </div>
+  <div class="card"><h3>Attendance</h3><div id="rlist"></div></div>
+</section>
+
+<section class="p" id="p-set">
+  <div class="card">
+    <h3>Session name</h3>
+    <input type="text" id="sess">
+    <h3>Match strictness: <span id="thv"></span></h3>
+    <input type="range" id="th" min="0.35" max="0.65" step="0.01">
+    <small>Lower = stricter (fewer wrong matches). Higher = easier to recognise.</small>
+    <h3 style="margin-top:12px">Frames to confirm: <span id="frv"></span></h3>
+    <input type="range" id="fr" min="2" max="8" step="1">
+    <h3 style="margin-top:12px">Detection quality</h3>
+    <select id="size"><option value="224">Fast</option><option value="320">Balanced</option><option value="416">Accurate</option></select>
+    <label class="sw">Blink check (anti-photo)<input type="checkbox" id="live"></label>
+    <label class="sw">Beep on success<input type="checkbox" id="snd"></label>
+  </div>
+  <div class="card">
+    <h3>Backup / move enrolled faces</h3>
+    <div class="btns"><button id="bk" class="g">Export</button><button id="imp" class="g">Import</button><button id="wipe" class="sm">Erase all data</button></div>
+    <input type="file" id="file" accept="application/json" hidden>
+    <small>Only numbers are stored (no photos), on this device.</small>
+  </div>
+</section>
+
+<div id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
