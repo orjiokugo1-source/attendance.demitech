@@ -204,6 +204,28 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   if(running) loop();
 });
 
+let dupe='';
+const _enrollStep=enrollStep;
+enrollStep=function(res,W){
+  dupe='';
+  if(res.length===1&&matcher){
+    const m=matcher.findBestMatch(res[0].descriptor);
+    if(m.label!=='unknown'){
+      const p=byUid(m.label); dupe=p?p.name:'someone';
+      box(res[0].detection.box,'Already enrolled','#e5484d');
+      chip('Blocked: already enrolled as '+dupe);
+      $('#prog').textContent='This face is already enrolled as '+dupe;
+      if(cap){cap=null;$('#estart').style.display='';$('#ecancel').style.display='none'}
+      return;
+    }
+  }
+  _enrollStep(res,W);
+};
+const _est=$('#estart').onclick;
+$('#estart').onclick=()=>{
+  if(dupe) return toast('Blocked: this face is already enrolled as '+dupe);
+  _est();
+};
 renderPeople();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 init();
