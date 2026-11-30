@@ -257,6 +257,25 @@ wb.onclick=()=>{
   if(!people.length) return toast('No one enrolled');
   wordDoc(cfg.sess+' – Attendance',['S/N','Name','Matric No','Status','Time'],people.map((p,i)=>{const r=recs.find(x=>x.u===p.uid);return [i+1,p.name,p.sid,r?'Present':'Absent',r?new Date(r.t).toLocaleTimeString():'']}));
 };
+async function jz(){ if(window.JSZip) return; await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)}); }
+const X=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function docx(title,head,rows){
+  try{await jz()}catch(e){return toast('Need internet once to make the Word file')}
+  const cell=(t,b)=>'<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/></w:tcPr><w:p><w:r>'+(b?'<w:rPr><w:b/></w:rPr>':'')+'<w:t xml:space="preserve">'+X(t)+'</w:t></w:r></w:p></w:tc>';
+  const row=(r,b)=>'<w:tr>'+r.map(c=>cell(c,b)).join('')+'</w:tr>';
+  const bd='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>'<w:'+k+' w:val="single" w:sz="4" w:space="0" w:color="000000"/>').join('')+'</w:tblBorders>';
+  const body='<w:p><w:r><w:rPr><w:b/><w:sz w:val="32"/></w:rPr><w:t>'+X(title)+'</w:t></w:r></w:p><w:p><w:r><w:t>'+new Date().toLocaleDateString()+'</w:t></w:r></w:p><w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/>'+bd+'</w:tblPr>'+row(head,1)+rows.map(r=>row(r)).join('')+'</w:tbl><w:p/>';
+  const z=new JSZip();
+  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/document.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr/></w:body></w:document>');
+  const blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='attendance_'+stamp()+'.docx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+wb.onclick=()=>{
+  if(!people.length) return toast('No one enrolled');
+  docx(cfg.sess+' – Attendance',['S/N','Name','Matric No','Status','Time'],people.map((p,i)=>{const r=recs.find(x=>x.u===p.uid);return [i+1,p.name,p.sid,r?'Present':'Absent',r?new Date(r.t).toLocaleTimeString():'']}));
+};
 
 if('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 
