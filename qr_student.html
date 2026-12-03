@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<title>DemiTech QR Attendance — Scan</title>
+<link rel="stylesheet" href="qr_style.css">
+</head>
+<body>
+<h1>DemiTech QR Attendance <small>Scan to check in</small></h1>
+
+<div class="card" id="regCard">
+  <h3>Your details (one-time)</h3>
+  <input type="text" id="sname" placeholder="Full name">
+  <input type="text" id="smat" placeholder="Matric no. e.g. MOUAU/CME/22/117550">
+  <button id="saveReg">Save</button>
+</div>
+
+<div class="card" id="scanCard" style="display:none">
+  <h3>Signed in as <span id="whoami" style="color:var(--ac)"></span></h3>
+  <button class="g sm" id="editReg">Edit details</button>
+</div>
+
+<div class="card" id="camCard" style="display:none">
+  <div id="camstage">
+    <video id="vid" playsinline muted></video>
+    <canvas id="cv" style="display:none"></canvas>
+    <div id="chip">Point at the lecturer's QR</div>
+  </div>
+  <div class="btns" style="margin-top:12px">
+    <button id="scanBtn">Scan QR</button>
+    <button class="g" id="stopScan" style="display:none">Stop</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="qr_student.js"></script>
+</body>
+</html>

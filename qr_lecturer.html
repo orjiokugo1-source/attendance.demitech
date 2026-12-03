@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<title>DemiTech QR Attendance — Lecturer</title>
+<link rel="stylesheet" href="qr_style.css">
+</head>
+<body>
+<h1>DemiTech QR Attendance <small>Lecturer</small></h1>
+
+<div class="card" id="setupCard">
+  <h3>Start a session</h3>
+  <input type="text" id="course" placeholder="Course code e.g. GET511">
+  <input type="text" id="title" placeholder="Course title">
+  <input type="text" id="level" placeholder="Level e.g. 500 Level">
+  <input type="text" id="lect" placeholder="Lecturer name">
+  <button id="startBtn">Start session</button>
+</div>
+
+<div class="card" id="liveCard" style="display:none">
+  <h3 id="liveTitle">Session</h3>
+  <div id="qrbox">
+    <canvas id="qrcanvas"></canvas>
+    <svg id="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#e5e5e5" stroke-width="3"/><circle id="ringFill" cx="18" cy="18" r="15.5" fill="none" stroke="#19c3a1" stroke-width="3" stroke-dasharray="97.4" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg>
+    <small>Code refreshes every 30s</small>
+  </div>
+  <div class="btns" style="margin-top:12px">
+    <button class="g sm" id="endBtn">End session</button>
+  </div>
+</div>
+
+<div class="card" id="countCard" style="display:none">
+  <div class="big"><span id="cnt">0</span></div>
+  <small>students checked in</small>
+</div>
+
+<div class="card" id="exportCard" style="display:none">
+  <div class="btns">
+    <button id="exCsv" class="g">Download CSV</button>
+    <button id="exDoc" class="g">Download Word</button>
+  </div>
+  <h3 style="margin-top:14px">Checked in</h3>
+  <div id="list"><small>Nobody yet</small></div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="qr_lecturer.js"></script>
+</body>
+</html>
